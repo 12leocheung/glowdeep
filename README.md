@@ -17,7 +17,7 @@ The game has no dependencies and no build step. It needs Node.js 18 or newer. `n
 - **4 critics.** The third visitor of each tide brings a critic who adds a rule: one shot only, a smaller kit, a shorter beam, or extra rocks.
 - **11 charms.** After each served visitor, pick one tide gift from three. Charms add crystals or change how beams, kits and score work.
 - **6 stamps.** Clear Nights and hit feats to fill the stamp shelf.
-- **Scores and progress** stay in your browser (local storage). Settings cover sound volume, motion, screen shake, hit-stop, flash and game speed.
+- **Scores and progress** stay in your browser (local storage). Settings cover juice, animation speed, reduce motion, screen flash, board shake, hit-stop, four volume sliders (music, effects, ambience, interface) and mute.
 
 ## Crystals
 
@@ -49,6 +49,4 @@ Mirror, Splitter and Prism are in the base kit. Trident and Kaleido join the kit
 - `src/art.js`: SVG art for glowlings, crystals, visitors and stamps, plus the title screen scene.
 - `src/fx.js`, `src/audio.js`: particle effects and Web Audio music and sound.
 - `server.mjs`: local static server.
-- `assets/fonts/`: Fraunces and Outfit (SIL Open Font License 1.1).
-
-`dist/` holds the static build for the Freebuff site and is not tracked.
+- `assets/fonts/`: Fraunces and Outfit (SIL Open Font License 1.1), with their license texts.
