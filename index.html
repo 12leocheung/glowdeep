@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>GLOWDEEP — a deep-sea light-routing roguelite</title>
+  <meta name="description" content="GLOWDEEP is a 15-minute deep-sea light-routing roguelite. Place light crystals on the seabed, fire the lamp, and wake every sleeping glowling before your crystals run out.">
+  <meta name="theme-color" content="#04121f">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2306121f'/%3E%3Ccircle cx='16' cy='17' r='10' fill='%235fe3ff' opacity='.25'/%3E%3Ccircle cx='16' cy='17' r='6' fill='%23fff1cf'/%3E%3Ccircle cx='16' cy='17' r='3' fill='%23ffd166'/%3E%3Cpath d='M16 3v5M25 7l-3 4M7 7l3 4' stroke='%235fe3ff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preload" href="assets/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-juice="1">
+  <!-- ============================== LANDING ============================== -->
+  <section id="landing" class="landing" aria-label="GLOWDEEP">
+    <canvas id="hero-canvas" class="hero-canvas" aria-hidden="true"></canvas>
+    <div class="hero-shade" aria-hidden="true"></div>
+    <div class="hero-content">
+      <div class="hero-kicker"><span class="k-dot"></span> Deep-sea light-routing roguelite</div>
+      <h1 class="logo" aria-label="Glowdeep">
+        <span class="logo-word" data-text="GLOWDEEP">GLOWDEEP</span>
+        <span class="logo-sub">Wake the deep.</span>
+      </h1>
+      <p class="hero-lede">Twelve visitors. Four tides. About fifteen minutes. Place light crystals, fire the lamp, and wake every sleeping glowling before your crystals run out.</p>
+
+      <div class="hero-actions">
+        <div class="night-pick-wrap">
+          <div class="night-pick" id="night-pick" role="tablist" aria-label="Choose a Night"></div>
+          <span class="night-note" id="night-note"></span>
+        </div>
+        <button id="btn-open" class="btn btn-primary btn-xl" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.4" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <span>Open the Lamp</span>
+          <kbd>Enter</kbd>
+        </button>
+      </div>
+
+      <div class="hero-meta">
+        <div class="meta-card"><span>Best night score</span><b id="best-score">0</b></div>
+        <div class="meta-card"><span>Nights cleared</span><b id="best-wins">0 / 3</b></div>
+        <div class="meta-card"><span>Stamps</span><b id="stamp-count">0 / 6</b></div>
+      </div>
+
+      <div class="hero-links">
+        <button id="btn-how" class="btn btn-ghost" type="button">How to Play</button>
+        <button id="btn-settings" class="btn btn-ghost" type="button">Settings</button>
+      </div>
+
+      <div class="stamp-shelf" id="stamp-shelf" aria-label="Stamp shelf"></div>
+    </div>
+  </section>
+
+  <!-- ============================== GAME ============================== -->
+  <main id="game" class="game hidden" aria-label="GLOWDEEP game">
+    <header class="hud">
+      <div class="hud-left">
+        <button id="btn-home" class="hud-logo" type="button" aria-label="Back to title">GLOWDEEP</button>
+        <div class="hud-tide" id="hud-tide"></div>
+      </div>
+      <div class="hud-right">
+        <div class="hud-score"><span>Night score</span><b id="hud-score">0</b></div>
+        <button id="btn-sound" class="icon-btn" type="button" aria-label="Toggle sound"></button>
+        <button id="btn-game-settings" class="icon-btn" type="button" aria-label="Settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 0 0 0 -7zM12 2.5l1.4 2.6l2.9 -0.6l0.6 2.9l2.6 1.4l-1.4 2.6l1.4 2.6l-2.6 1.4l-0.6 2.9l-2.9 -0.6L12 21.5l-1.4 -2.6l-2.9 0.6l-0.6 -2.9l-2.6 -1.4l1.4 -2.6l-1.4 -2.6l2.6 -1.4l0.6 -2.9l2.9 0.6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        </button>
+        <button id="btn-game-help" class="icon-btn" type="button" aria-label="How to play">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.2 9.4a2.9 2.9 0 1 1 4.4 2.5c-1 .6 -1.6 1.1 -1.6 2.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17.2" r="1.2" fill="currentColor"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="game-grid">
+      <aside class="ticket" id="ticket" aria-label="Visitor ticket">
+        <div class="ticket-top">
+          <div class="visitor-art" id="visitor-art"></div>
+          <div class="visitor-name-wrap">
+            <span class="ticket-label">Visitor</span>
+            <h2 id="visitor-name"></h2>
+            <p id="visitor-text"></p>
+          </div>
+        </div>
+        <div class="ticket-goal">
+          <div class="goal-head"><span>Wake every glowling</span><b id="goal-count">0 / 0</b></div>
+          <div class="goal-dots" id="goal-dots"></div>
+          <div class="goal-note" id="goal-note"></div>
+        </div>
+        <div class="critic-strip hidden" id="critic-strip"></div>
+        <div class="charms-wrap">
+          <span class="ticket-label">Charms</span>
+          <div class="charms-row" id="charms-row"></div>
+        </div>
+        <div class="ticket-stats" id="ticket-stats"></div>
+      </aside>
+
+      <section class="table" aria-label="Seabed table">
+        <div class="coach hidden" id="coach"></div>
+        <div class="board-wrap" id="board-wrap">
+          <div class="board" id="board" role="grid" aria-label="Seabed board"></div>
+          <svg class="beam-svg" id="beam-svg" viewBox="0 0 700 700" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <canvas class="fx-canvas" id="fx-canvas" aria-hidden="true"></canvas>
+          <div class="board-banner hidden" id="board-banner" aria-live="polite"></div>
+          <button class="skip-btn hidden" id="btn-skip" type="button">Skip <kbd>Space</kbd></button>
+        </div>
+        <div class="preview" id="preview" aria-live="polite">
+          <div class="preview-left">
+            <span class="preview-pill" id="preview-pill">Place a crystal</span>
+            <span class="preview-formula" id="preview-formula"></span>
+          </div>
+          <div class="preview-score" id="preview-score"></div>
+        </div>
+        <div class="kit-wrap">
+          <div class="kit" id="kit" role="group" aria-label="Crystal kit"></div>
+        </div>
+        <div class="actions">
+          <button id="btn-fire" class="btn btn-fire" type="button" disabled>
+            <span class="fire-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.4" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </span>
+            <span class="fire-label">Fire</span>
+            <kbd>F</kbd>
+          </button>
+          <button id="btn-clear" class="btn btn-ghost-dark" type="button" disabled>Clear <kbd>C</kbd></button>
+          <button id="btn-concede" class="btn btn-ghost-dark" type="button">Concede</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- overlays, toasts, floaters, tooltip -->
+  <div id="flash" class="flash" aria-hidden="true"></div>
+  <div id="overlay-root" class="overlay-root"></div>
+  <div id="float-root" class="float-root" aria-hidden="true"></div>
+  <div id="toast-root" class="toast-root" aria-live="polite"></div>
+  <div id="tooltip" class="tooltip hidden" role="tooltip"></div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
