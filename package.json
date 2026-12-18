@@ -1,0 +1,11 @@
+{
+  "name": "glowdeep",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "GLOWDEEP — a deep-sea light-routing roguelite. Place light crystals, fire the lamp, wake the deep.",
+  "scripts": {
+    "dev": "node server.mjs",
+    "start": "node server.mjs"
+  }
+}
